@@ -151,9 +151,10 @@ def answer_question(
 
 
     # Gradio ChatInterface replaces the assistant message with each yield.
-    # Token yields must be strictly cumulative prefixes of each other.
-    # Never yield a shorter scrubbed body after longer streamed text — that
-    # breaks the prefix property. Scrubbing + sources happen in one final yield.
+    # Every yield must keep the previous text as a prefix (cumulative growth).
+    # Never replace the streamed body with a scrubbed shorter string — only APPEND
+    # the sources footer. Footer labels are derived from a scrubbed copy so
+    # out-of-range [n] markers are not listed as real sources.
     answer = ""
     for piece in get_chat_llm().stream(messages):
         chunk = llm_content_to_text(piece.content)
@@ -163,17 +164,11 @@ def answer_question(
         yield answer
 
     cleaned = scrub_invalid_citations(answer, len(best_chunks))
-    footer = source_list(cleaned, best_chunks)
-    if cleaned == answer:
-        # Safe append: final text still has the streamed body as a prefix.
-        final = answer + footer
-    else:
-        # Invalid cites were removed — emit one complete replacement frame
-        # (do not yield the shorter body alone).
-        final = cleaned + footer
+    final = answer + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         final += handoff_footer()
     yield final
+
 
 
 
