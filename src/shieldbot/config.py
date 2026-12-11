@@ -35,9 +35,9 @@ def _resolve_path(raw: str) -> Path:
     return PROJECT_ROOT / path
 
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-CHAT_MODEL = _env("SHIELDBOT_CHAT_MODEL", "gpt-4.1-mini")
+CHAT_MODEL = _env("SHIELDBOT_CHAT_MODEL", "gpt-5.4-nano")
 EMBEDDING_MODEL = _env("SHIELDBOT_EMBEDDING_MODEL", "text-embedding-3-large")
 RERANKER_MODEL = _env(
     "SHIELDBOT_RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -75,7 +75,7 @@ CARE_PHONE = "0117 000 111"
 
 def require_openai_api_key() -> str:
     """Fail fast when the API key is missing or still a placeholder."""
-    key = OPENAI_API_KEY.strip()
+    key = (OPENAI_API_KEY or "").strip()
     if not key or "YOUR_API_KEY" in key or key == "sk-your-key-here":
         raise ValueError(
             "Set a real OPENAI_API_KEY in your .env file before running ShieldBot."
