@@ -14,6 +14,19 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+# ZeroGPU Spaces require at least one @spaces.GPU function. ShieldBot's
+# chat path uses OpenAI + CPU MiniLM rerank, so keep real work outside GPU.
+try:
+    import spaces
+
+    @spaces.GPU(duration=1)
+    def _zerogpu_keepalive() -> None:
+        """Satisfy ZeroGPU hosting; inference stays on OpenAI + CPU."""
+        return None
+
+except ImportError:  # local / non-ZeroGPU runtimes
+    pass
+
 from shieldbot.chat_app import build_app  # noqa: E402
 from shieldbot.retrieve import load_index  # noqa: E402
 

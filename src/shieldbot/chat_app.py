@@ -126,57 +126,112 @@ def _on_like(data: gr.LikeData, mode: str) -> None:
     print(f"Logged feedback ({rating}) → {config.FEEDBACK_LOG}")
 
 
+_APP_CSS = """
+.gradio-container {
+  max-width: 920px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#shieldbot-mode {
+  margin-bottom: 0.75rem;
+}
+"""
+
+
+def _stream_chat(
+    question: str,
+    history: list[Any],
+    mode: str,
+):
+    """Stream one turn into Gradio messages format and clear the textbox."""
+    question = (question or "").strip()
+    history = list(history or [])
+    if not question:
+        yield history, ""
+        return
+
+    history = history + [{"role": "user", "content": question}]
+    yield history, ""
+
+    answer = ""
+    for partial in chat(question, history[:-1], mode):
+        answer = partial
+        yield history + [{"role": "assistant", "content": answer}], ""
+
+
 def build_app() -> gr.Blocks:
     """Create the Gradio Blocks app (streaming + staff toggle + feedback)."""
-    # Each example is [message, mode] because additional_inputs includes mode
     examples = [
-        [
-            "What is the waiting period for pre-existing conditions under Health Shield Plus?",
-            MODE_CUSTOMER,
-        ],
-        ["Is the Batticaloa branch open on Saturday?", MODE_CUSTOMER],
-        ["What is the weather in Colombo today?", MODE_CUSTOMER],
-        ["What commission do agents earn on life policies?", MODE_CUSTOMER],
-        ["What commission do agents earn on life policies?", MODE_STAFF],
+        "What is the waiting period for pre-existing conditions under Health Shield Plus?",
+        "Is the Batticaloa branch open on Saturday?",
+        "What is the weather in Colombo today?",
+        "What commission do agents earn on life policies?",
+        "How much is the comprehensive premium for a private car valued at LKR 8 million?",
     ]
 
-    with gr.Blocks(title="ShieldBot") as demo:
+    with gr.Blocks(title="ShieldBot", fill_height=True) as demo:
+        # Inject CSS in-page so HF Spaces centering works even when launch(css=…)
+        # is not used by the platform entrypoint.
+        gr.HTML(f"<style>{_APP_CSS}</style>")
         gr.Markdown(
             "# ShieldBot\n"
             "Ceylon Shield Insurance assistant — answers from company documents only, "
-            "with citations. Switch to **Staff** mode to include internal docs."
+            "with citations. Switch to **Staff** mode to include internal docs.\n\n"
+            "Ask about policies, premiums, claims, branches, and service procedures. "
+            "Use 👍 / 👎 on answers to log feedback."
         )
         mode = gr.Radio(
             choices=[MODE_CUSTOMER, MODE_STAFF],
             value=MODE_CUSTOMER,
             label="Access mode",
-            info="Customer = public active docs only. Staff = also internal docs.",
+            info="Customer = public active docs only. Staff = also internal docs. "
+            "For the commission example, switch to staff first.",
+            elem_id="shieldbot-mode",
         )
-
         chatbot = gr.Chatbot(
             label="ShieldBot",
             height=480,
             buttons=["copy"],
             feedback_options=("Like", "Dislike"),
+            placeholder=(
+                "Ask about policies, premiums, claims, branches, "
+                "and service procedures…"
+            ),
         )
         chatbot.like(_on_like, inputs=[mode], outputs=None)
 
-        gr.ChatInterface(
-            fn=chat,
-            chatbot=chatbot,
-            additional_inputs=[mode],
-            title=None,
-            description=(
-                "Ask about policies, premiums, claims, branches, and service procedures. "
-                "Use 👍 / 👎 on answers to log feedback."
-            ),
+        with gr.Row():
+            msg = gr.Textbox(
+                placeholder="Type a message…",
+                show_label=False,
+                scale=8,
+                submit_btn=True,
+                stop_btn=True,
+                autofocus=True,
+            )
+
+        gr.Examples(
             examples=examples,
-            flagging_mode="manual",
-            flagging_options=("Like", "Dislike"),
-            flagging_dir=str(config.PROJECT_ROOT / "logs" / "gradio_flagged"),
-            fill_height=False,
+            inputs=[msg],
+            label="Examples",
+            examples_per_page=5,
         )
 
+        msg.submit(
+            _stream_chat,
+            inputs=[msg, chatbot, mode],
+            outputs=[chatbot, msg],
+            api_name="chat",
+        )
+
+    # Ensure HF Spaces auto-launch picks up centering CSS.
+    _original_launch = demo.launch
+
+    def _launch_with_css(*args: Any, **kwargs: Any):
+        kwargs.setdefault("css", _APP_CSS)
+        return _original_launch(*args, **kwargs)
+
+    demo.launch = _launch_with_css  # type: ignore[method-assign]
     return demo
 
 
@@ -199,6 +254,7 @@ def launch_app(
         share=share,
         server_name=server_name,
         server_port=server_port,
+        css=_APP_CSS,
     )
 
 

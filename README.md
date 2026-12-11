@@ -56,6 +56,7 @@ notebook/              # submission notebooks with demos
 eval/                  # evaluation CSV + results.json
 ceylon_shield_knowledge_base/   # gitignored
 vector_db/             # gitignored Chroma builds
+demo/ spaces/ scripts/          # local-only (gitignored)
 ```
 
 ## Setup
@@ -106,13 +107,16 @@ uv run shieldbot eval
 
 ## Hugging Face Spaces (B3)
 
-1. Create a **Gradio** Space and point it at this repo (`app_file: app.py`).
-2. Add Space **secret** `OPENAI_API_KEY`.
-3. Provide runtime data the gitignore excludes:
-   - knowledge base folder, **or** a prebuilt `vector_db/` with `index_info.json`
-4. Optional: set `SHIELDBOT_*` env vars (see `.env.example`).
+| | |
+|---|---|
+| **Space** | https://huggingface.co/spaces/ashenimalsha7/ShieldBot |
+| **App** | https://ashenimalsha7-shieldbot.hf.space |
 
-The Space entrypoint is [`app.py`](app.py); it builds the same Gradio app as `shieldbot chat`.
+Public Gradio demo on **ZeroGPU**. Entrypoint is [`app.py`](app.py) (same UI as `uv run shieldbot chat`).
+
+- Space secret: **`OPENAI_API_KEY`** (chat + embeddings)
+- Runtime uses a **prebuilt Chroma index** (not the raw markdown KB)
+- MiniLM reranker is forced to **CPU** so ZeroGPU CUDA init does not break chat
 
 ## Evaluation results (R10)
 

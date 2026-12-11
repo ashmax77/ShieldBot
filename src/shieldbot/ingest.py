@@ -303,8 +303,10 @@ def run_ingestion(folder: Path | None = None) -> dict[str, Any]:
     to_remove = (
         builds[: -config.BUILDS_TO_KEEP] if config.BUILDS_TO_KEEP > 0 else builds
     )
+    # Store the build folder name (portable across Windows → Linux / HF Spaces).
+    # ``load_index`` resolves it under ``INDEX_FOLDER``.
     index_info = {
-        "index_path": str(build_folder),
+        "index_path": build_name,
         "embedding_model": config.EMBEDDING_MODEL,
         "collection_name": config.COLLECTION_NAME,
         "chunk_count": saved_count,

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any, Literal
 
 from langchain_chroma import Chroma
@@ -89,6 +90,27 @@ def tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 
 
+def _resolve_index_path(raw: str) -> str:
+    """Resolve ``index_info.json`` paths across machines (local Windows → HF Spaces).
+
+    Prefer the stored path when it exists; otherwise treat the final path
+    component as a build folder under ``config.INDEX_FOLDER``.
+    """
+    candidate = Path(raw)
+    if candidate.exists():
+        return str(candidate)
+
+    build_name = candidate.name
+    local = config.INDEX_FOLDER / build_name
+    if local.exists():
+        return str(local)
+
+    raise FileNotFoundError(
+        f"Chroma build not found at {raw!r} or {local}. "
+        "Upload vector_db/ or run ingestion."
+    )
+
+
 def load_index(*, force: bool = False) -> dict[str, Any]:
     """Open the active Chroma build from ``index_info.json`` (hot-swappable)."""
     global _current
@@ -99,7 +121,7 @@ def load_index(*, force: bool = False) -> dict[str, Any]:
         )
 
     info = json.loads(config.INDEX_INFO_PATH.read_text(encoding="utf-8"))
-    index_path = info["index_path"]
+    index_path = _resolve_index_path(info["index_path"])
 
     if not force and _current.get("index_path") == index_path:
         return _current
@@ -145,12 +167,16 @@ def get_index() -> dict[str, Any]:
 
 
 def get_reranker() -> Any:
-    """Lazy-load the cross-encoder so import stays fast until first rerank."""
+    """Lazy-load the cross-encoder so import stays fast until first rerank.
+
+    Always pin to CPU. On Hugging Face ZeroGPU, letting MiniLM auto-select
+    CUDA triggers ``torch._C._cuda_init`` outside ``@spaces.GPU`` and breaks chat.
+    """
     global _reranker
     if _reranker is None:
         from sentence_transformers import CrossEncoder
 
-        _reranker = CrossEncoder(config.RERANKER_MODEL)
+        _reranker = CrossEncoder(config.RERANKER_MODEL, device="cpu")
     return _reranker
 
 
