@@ -1,6 +1,5 @@
-"""Index loading and metadata access control (R3–R4).
+"""Index loading, access control (R3–R4), hybrid retrieval + rerank (R5–R6).
 
-Hybrid BM25 + vector search and reranking land in the R5–R6 step.
 Status/audience are stored at ingest time; this module enforces them at query time.
 """
 
@@ -23,6 +22,7 @@ MODE_CUSTOMER: Mode = "customer"
 MODE_STAFF: Mode = "staff"
 
 _current: dict[str, Any] = {"index_path": None}
+_reranker: Any = None
 
 
 def normalize_mode(mode: str | None) -> Mode:
@@ -69,7 +69,7 @@ def is_chunk_allowed(
     *,
     include_superseded: bool = False,
 ) -> bool:
-    """Python-side check mirroring ``build_metadata_filter`` (for BM25 later)."""
+    """Python-side check mirroring ``build_metadata_filter`` (for BM25)."""
     resolved = normalize_mode(mode)
     status = str(metadata.get("status", "active")).lower()
     audience = str(metadata.get("audience", "public")).lower()
@@ -85,7 +85,7 @@ def is_chunk_allowed(
 
 
 def tokenize(text: str) -> list[str]:
-    """Lowercase word tokens for BM25 (used when the index is opened)."""
+    """Lowercase word tokens for BM25."""
     return re.findall(r"\w+", text.lower())
 
 
@@ -144,6 +144,15 @@ def get_index() -> dict[str, Any]:
     return _current
 
 
+def get_reranker() -> Any:
+    """Lazy-load the cross-encoder so import stays fast until first rerank."""
+    global _reranker
+    if _reranker is None:
+        from sentence_transformers import CrossEncoder
+
+        _reranker = CrossEncoder(config.RERANKER_MODEL)
+    return _reranker
+
 
 def vector_search(
     question: str,
@@ -163,5 +172,104 @@ def vector_search(
     )
 
 
-def find_best_chunks(*_args, **_kwargs):
-    raise NotImplementedError("Hybrid retrieval + rerank lands in the R5–R6 step.")
+def keyword_search(
+    question: str,
+    *,
+    mode: str | Mode = MODE_CUSTOMER,
+    k: int | None = None,
+    include_superseded: bool = False,
+) -> list[Document]:
+    """BM25 keyword search, filtered with the same audience/status rules."""
+    index = get_index()
+    k = k if k is not None else config.SEARCH_RESULTS
+    scores = index["keyword_index"].get_scores(tokenize(question))
+    ranked = sorted(
+        zip(scores, index["chunks"], strict=False),
+        key=lambda pair: pair[0],
+        reverse=True,
+    )
+
+    results: list[Document] = []
+    for score, chunk in ranked:
+        if score <= 0:
+            continue
+        if not is_chunk_allowed(
+            chunk.metadata, mode, include_superseded=include_superseded
+        ):
+            continue
+        results.append(chunk)
+        if len(results) >= k:
+            break
+    return results
+
+
+def hybrid_search(
+    question: str,
+    *,
+    mode: str | Mode = MODE_CUSTOMER,
+    k: int | None = None,
+    include_superseded: bool = False,
+) -> list[Document]:
+    """Union of vector + BM25 hits, deduped by ``page_content``."""
+    unique: dict[str, Document] = {}
+    for chunk in vector_search(
+        question, mode=mode, k=k, include_superseded=include_superseded
+    ) + keyword_search(
+        question, mode=mode, k=k, include_superseded=include_superseded
+    ):
+        unique[chunk.page_content] = chunk
+    return list(unique.values())
+
+
+def rerank(
+    question: str, chunks: list[Document]
+) -> list[tuple[float, Document]]:
+    """Score chunks with the MiniLM cross-encoder; best first."""
+    if not chunks:
+        return []
+
+    scores = get_reranker().predict(
+        [(question, chunk.page_content) for chunk in chunks]
+    )
+    ranked = sorted(
+        zip(scores, chunks, strict=False),
+        key=lambda pair: float(pair[0]),
+        reverse=True,
+    )
+    return [(float(score), chunk) for score, chunk in ranked]
+
+
+def find_best_chunks(
+    question: str,
+    *,
+    mode: str | Mode = MODE_CUSTOMER,
+    include_superseded: bool = False,
+    search_k: int | None = None,
+    best_k: int | None = None,
+    min_score: float | None = None,
+    refresh_index: bool = True,
+) -> list[Document]:
+    """Hybrid search → rerank → keep top relevant chunks (R5–R6)."""
+    if refresh_index:
+        load_index()
+
+    best_k = best_k if best_k is not None else config.BEST_CHUNKS
+    min_score = (
+        min_score if min_score is not None else config.MIN_RELEVANCE_SCORE
+    )
+
+    ranked = rerank(
+        question,
+        hybrid_search(
+            question,
+            mode=mode,
+            k=search_k,
+            include_superseded=include_superseded,
+        ),
+    )
+
+    best: list[Document] = []
+    for score, chunk in ranked[:best_k]:
+        if score >= min_score:
+            best.append(chunk)
+    return best
