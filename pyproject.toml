@@ -1,7 +1,7 @@
 [project]
 name = "shieldbot"
 version = "0.1.0"
-description = "Add your description here"
+description = "Ceylon Shield commercial-level RAG assistant (ShieldBot)"
 readme = "README.md"
 authors = [
     { name = "ashmax77", email = "ashenimalsha7@gmail.com" }
@@ -25,6 +25,8 @@ dependencies = [
     "plotly>=7.2.0",
     "pypdf>=7.3.1",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0",
+    "rank-bm25>=0.2.2",
     "scikit-learn>=1.10.0",
     "sentence-transformers>=6.3.0",
     "tiktoken>=0.14.0",

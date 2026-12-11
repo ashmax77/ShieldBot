@@ -1,6 +1,6 @@
 openai
 python-dotenv
-ipykernel 
+ipykernel
 gradio
 
 pypdf
@@ -19,7 +19,8 @@ langchain-chroma
 langchain-huggingface
 langchain-community
 langchain-text-splitters
-langchain_openai
 
 chromadb
 sentence-transformers
+rank-bm25
+pyyaml
