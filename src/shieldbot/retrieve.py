@@ -134,10 +134,15 @@ def load_index(*, force: bool = False) -> dict[str, Any]:
 
 
 def get_index() -> dict[str, Any]:
-    """Return the loaded index, opening it if needed."""
+    """Return the loaded index, opening it if needed.
+
+    Uses the in-memory ``_current`` cache. Call ``load_index()`` explicitly
+    when you want to pick up a newly switched Chroma build.
+    """
     if _current.get("index_path") is None:
         return load_index()
-    return load_index()
+    return _current
+
 
 
 def vector_search(
