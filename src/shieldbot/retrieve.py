@@ -119,7 +119,7 @@ def load_index(*, force: bool = False) -> dict[str, Any]:
     metadatas = data.get("metadatas") or []
     chunks = [
         Document(page_content=text, metadata=meta or {})
-        for text, meta in zip(documents, metadatas, strict=False)
+        for text, meta in zip(documents, metadatas, strict=True)
     ]
     keyword_index = BM25Okapi([tokenize(chunk.page_content) for chunk in chunks])
 
@@ -184,7 +184,7 @@ def keyword_search(
     k = k if k is not None else config.SEARCH_RESULTS
     scores = index["keyword_index"].get_scores(tokenize(question))
     ranked = sorted(
-        zip(scores, index["chunks"], strict=False),
+        zip(scores, index["chunks"], strict=True),
         key=lambda pair: pair[0],
         reverse=True,
     )
@@ -232,7 +232,7 @@ def rerank(
         [(question, chunk.page_content) for chunk in chunks]
     )
     ranked = sorted(
-        zip(scores, chunks, strict=False),
+        zip(scores, chunks, strict=True),
         key=lambda pair: float(pair[0]),
         reverse=True,
     )
