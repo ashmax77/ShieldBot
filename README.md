@@ -1,16 +1,3 @@
----
-title: ShieldBot
-emoji: 🛡️
-colorFrom: blue
-colorTo: green
-sdk: gradio
-sdk_version: 6.33.0
-app_file: app.py
-pinned: false
-license: other
-short_description: Ceylon Shield commercial RAG assistant with citations and guardrails
----
-
 # ShieldBot
 
 Commercial-level RAG assistant for **Ceylon Shield Insurance PLC** (fictional company for the CAAEP project).
@@ -194,7 +181,3 @@ Re-run locally with `uv run shieldbot eval` or [`notebook/03_evaluation.ipynb`](
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | UI | Gradio 6 |
 | Package manager | uv + `pyproject.toml` |
-
-## License / copyright
-
-Course materials and the Ceylon Shield knowledge base are property of Noob Dev for CAAEP students. Do not upload the knowledge base to a public repository.

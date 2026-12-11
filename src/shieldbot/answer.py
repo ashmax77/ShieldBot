@@ -150,24 +150,27 @@ def answer_question(
     )
 
 
-    # Gradio ChatInterface replaces the assistant message with each yield.
-    # Every yield must keep the previous text as a prefix (cumulative growth).
-    # Never replace the streamed body with a scrubbed shorter string — only APPEND
-    # the sources footer. Footer labels are derived from a scrubbed copy so
-    # out-of-range [n] markers are not listed as real sources.
+    # Build the canonical reply first (scrubbed body + matching sources footer),
+    # then stream it as cumulative prefixes. That keeps body/footer citation
+    # numbers aligned and satisfies Gradio's prefix streaming contract.
     answer = ""
     for piece in get_chat_llm().stream(messages):
         chunk = llm_content_to_text(piece.content)
-        if not chunk:
-            continue
-        answer += chunk
-        yield answer
+        if chunk:
+            answer += chunk
 
     cleaned = scrub_invalid_citations(answer, len(best_chunks))
-    final = answer + source_list(cleaned, best_chunks)
+    final = cleaned + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         final += handoff_footer()
-    yield final
+
+    if not final:
+        return
+
+    step = max(24, len(final) // 40 or 1)
+    for end in range(step, len(final) + step, step):
+        yield final[: min(end, len(final))]
+
 
 
 

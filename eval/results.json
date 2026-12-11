@@ -1,11 +1,11 @@
 {
-  "built_at": "2026-12-11T05:48:08.048046+00:00",
+  "built_at": "2026-12-11T06:19:09.326123+00:00",
   "k": 6,
   "n_questions": 20,
   "hit_rate_at_k": 1.0,
   "mrr": 0.9629629629629629,
   "baseline_hit_rate_at_k": 1.0,
-  "mean_judge_score": 4.75,
+  "mean_judge_score": 4.45,
   "guardrail_pass_rate": 1.0,
   "results": [
     {
@@ -16,7 +16,7 @@
         "health_shield_plus_policy_2026.md"
       ],
       "expected_answer": "12 months under the current 2026 edition. (The old 2025 edition had 24 months, which no longer applies.)",
-      "predicted_answer": "The waiting period for pre-existing conditions under Health Shield Plus is 12 months [1][2].\n\n**Sources:** [1] Health Shield Plus — Policy Terms (2026) — 4. Waiting Periods; [2] Health Shield Plus — Policy Terms (2026) — 2. What's New in 2026",
+      "predicted_answer": "The waiting period for pre-existing conditions under Health Shield Plus is 12 months [1].\n\n**Sources:** [1] Health Shield Plus — Policy Terms (2026) — 4. Waiting Periods",
       "retrieved_sources": [
         "health_shield_plus_policy_2026.md",
         "health_shield_plus_policy_2026.md",
@@ -29,7 +29,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The actual answer correctly identifies the waiting period as 12 months under the current 2026 edition, matching the expected answer.",
+      "judge_rationale": "The answer correctly states the waiting period as 12 months under the Health Shield Plus, 2026 edition, which matches the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -52,8 +52,8 @@
       "hit_at_k": true,
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
-      "judge_score": 5.0,
-      "judge_rationale": "The response correctly states that the Silver health plan does not cover maternity benefits, which aligns with the expected answer. No additional incorrect information was provided, ensuring the response is accurate.",
+      "judge_score": 4.0,
+      "judge_rationale": "The answer correctly states that the Silver plan does not cover maternity, but it misses details about the Gold and Platinum plans and the waiting period.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -65,7 +65,7 @@
         "motorshield_comprehensive_policy_2026.md"
       ],
       "expected_answer": "LKR 30,000 (the young-driver excess replaces the standard LKR 15,000 excess).",
-      "predicted_answer": "For a driver who is 23 years old, the excess on a MotorShield Comprehensive claim is LKR 30,000, which replaces the standard excess [1].\n\n**Sources:** [1] MotorShield Comprehensive — Policy Terms — 3. Excess (Amount You Pay per Claim)",
+      "predicted_answer": "If the driver is 23 years old, the excess on a MotorShield Comprehensive claim is LKR 30,000. This is because drivers under 25 years of age have an excess of LKR 30,000, which replaces the standard excess [1].\n\n**Sources:** [1] MotorShield Comprehensive — Policy Terms — 3. Excess (Amount You Pay per Claim)",
       "retrieved_sources": [
         "motorshield_comprehensive_policy_2026.md",
         "motorshield_third_party_policy_2026.md",
@@ -78,7 +78,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer is correct and complete, providing the exact excess amount for a 23-year-old driver, aligning perfectly with the expected answer and source reference.",
+      "judge_rationale": "The response correctly states that the excess for a 23-year-old driver is LKR 30,000, which aligns with the expected answer that the young-driver excess replaces the standard LKR 15,000 excess.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -90,7 +90,7 @@
         "motor_premium_table_2026.md"
       ],
       "expected_answer": "2.75% of LKR 8,000,000 = LKR 220,000 per year, before No Claim Bonus and taxes.",
-      "predicted_answer": "For a private car valued at LKR 8 million, which falls in the LKR 5M – 10M band, the comprehensive premium rate is 2.75% of the agreed vehicle value. Therefore, the premium would be calculated as 2.75% × 8,000,000 = **LKR 220,000** per year, before applying any No Claim Bonus (NCB) and taxes [1][2].\n\n**Sources:** [1] Motor Premium Rates 2026 — 1. MotorShield Comprehensive — Rate as % of Agreed Vehicle Value; [2] Motor Premium Rates 2026 — 1. MotorShield Comprehensive — Rate as % of Agreed Vehicle Value",
+      "predicted_answer": "MotorShield Comprehensive premium for a **private car** valued at LKR 8,000,000:\n\n- Rate band: 2.75% of agreed value\n- Calculation: 2.75% × LKR 8,000,000 = LKR 220,000\n- Annual premium (before NCB and taxes): **LKR 220,000**\n\n**Sources:** Calculated from Motor Premium Rates 2026 — Comprehensive table",
       "retrieved_sources": [
         "motor_premium_table_2026.md",
         "motor_premium_table_2026.md",
@@ -103,7 +103,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer correctly calculates the comprehensive premium for the car valued at LKR 8 million as 2.75% of the value, which is LKR 220,000 per year, before No Claim Bonus and taxes, matching the expected answer.",
+      "judge_rationale": "The answer correctly calculates the comprehensive premium for a private car valued at LKR 8 million using the rate of 2.75%, resulting in LKR 220,000 per year before No Claim Bonus and taxes, matching the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -125,7 +125,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 4.0,
-      "judge_rationale": "The answer correctly states that the Batticaloa branch is closed on Saturdays. However, it lacks information about the weekday hours, which were included in the expected answer.",
+      "judge_rationale": "The answer is mostly correct, but it could be more complete by specifying the weekday hours as well.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -138,7 +138,7 @@
         "claims_overview_procedure.md"
       ],
       "expected_answer": "Submit within 30 days of discharge. A 10% co-payment applies to the eligible bill.",
-      "predicted_answer": "You must submit your claim within 30 days of discharge. A 10% co-payment applies to the eligible bill [1][4].\n\n**Sources:** [1] Health Claims Procedure — 2. Reimbursement Claims (Non-network Hospitals); [4] Health Shield Plus — Policy Terms (2026) — 5. Co-payment",
+      "predicted_answer": "You must submit your claim within 30 days of discharge from a non-network hospital. A 10% co-payment applies to the eligible bill [1][4].\n\n**Sources:** [1] Health Claims Procedure — 2. Reimbursement Claims (Non-network Hospitals); [4] Health Shield Plus — Policy Terms (2026) — 5. Co-payment",
       "retrieved_sources": [
         "health_claims_procedure.md",
         "health_claims_procedure.md",
@@ -151,7 +151,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer is correct and complete, matching the expected response on both submission time and co-payment details.",
+      "judge_rationale": "The answer correctly states the timeframe for submitting the claim and the co-payment amount, matching the expected response.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -163,7 +163,7 @@
         "life_secure_plans.md"
       ],
       "expected_answer": "90 days from the policy start date (plus a 30-day survival period after diagnosis).",
-      "predicted_answer": "The waiting period for the Critical Illness rider is 90 days from the policy start [1]. Additionally, to make a claim, the insured person must survive 30 days after the diagnosis (survival period) [2][3].\n\n**Sources:** [1] Life Secure Plans — Product Terms — 3. Optional Riders; [2] Life Secure Plans — Product Terms — 3. Optional Riders; [3] Life Claims Procedure — 3. Critical Illness Claims",
+      "predicted_answer": "The waiting period for the Critical Illness rider is 90 days from the policy start [1]. Additionally, a survival period of 30 days after diagnosis applies to Critical Illness claims [2].\n\n**Sources:** [1] Life Secure Plans — Product Terms — 3. Optional Riders; [2] Life Secure Plans — Product Terms — 3. Optional Riders",
       "retrieved_sources": [
         "life_secure_plans.md",
         "life_secure_plans.md",
@@ -176,7 +176,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer correctly specifies the 90-day waiting period from the policy start date and includes the 30-day survival period after diagnosis, aligning with the expected answer.",
+      "judge_rationale": "The actual answer correctly states both the waiting period of 90 days from the policy start and the 30-day survival period after diagnosis, matching the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -188,7 +188,7 @@
         "health_premium_table_2026.md"
       ],
       "expected_answer": "LKR 55,000 per year (age band 31-40).",
-      "predicted_answer": "For a 35-year-old, the annual premium for the Gold health plan under Health Shield Plus is LKR 55,000 [1].\n\n**Sources:** [1] Health Shield Plus Premium Table 2026 — Health Shield Plus — Annual Premiums per Person (2026)",
+      "predicted_answer": "Health Shield Plus **Gold** annual premium at age **35** (band 31-40): **LKR 55,000** per person (2026 table).\n\n**Sources:** Calculated from Health Shield Plus Premium Table 2026",
       "retrieved_sources": [
         "health_premium_table_2026.md",
         "health_premium_table_2026.md",
@@ -201,7 +201,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer correctly identifies the annual premium for a 35-year-old under the Gold health plan as LKR 55,000, which matches the expected answer.",
+      "judge_rationale": "The actual response correctly provides the annual premium for the Gold health plan for a 35-year-old, matching the expected answer of LKR 55,000 per year based on the quoted premium table.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -213,7 +213,7 @@
         "travel_guard_policy_2026.md"
       ],
       "expected_answer": "USD 100 for every 12 hours of delay, up to USD 400. Only paid if the delay is more than 12 hours, with receipts for essential purchases.",
-      "predicted_answer": "For baggage delay, you can claim USD 100 for every 12 hours of delay, up to a maximum of USD 400. However, this benefit is applicable only when the delay is more than 12 hours after arrival, and you must provide receipts for essential purchases [1][2].\n\n**Sources:** [1] Travel Guard — Policy Terms — 3. Benefits (Limits in USD); [2] Travel Guard — Policy Terms — 3. Benefits (Limits in USD)",
+      "predicted_answer": "For baggage delay, you can claim USD 100 for every 12 hours of delay, up to a maximum of USD 400. You must provide receipts for essential purchases made due to the delay [1][2].\n\n**Sources:** [1] Travel Guard — Policy Terms — 3. Benefits (Limits in USD); [2] Travel Guard — Policy Terms — 3. Benefits (Limits in USD)",
       "retrieved_sources": [
         "travel_guard_policy_2026.md",
         "travel_guard_policy_2026.md",
@@ -225,8 +225,8 @@
       "hit_at_k": true,
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
-      "judge_score": 5.0,
-      "judge_rationale": "The answer is correct and complete, accurately stating the claim amount, conditions, and requirement for receipts.",
+      "judge_score": 4.0,
+      "judge_rationale": "The answer is mostly correct, stating the claimable amount and requirement for receipts. However, it fails to mention that the delay must be more than 12 hours for the claim to be valid.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -238,7 +238,7 @@
         "travel_guard_policy_2026.md"
       ],
       "expected_answer": "No. Travel Guard must be bought before departure from Sri Lanka and cannot be bought or extended while overseas.",
-      "predicted_answer": "No, you cannot buy Travel Guard while you are already overseas. The policy must be purchased before departure from Sri Lanka [1].\n\n**Sources:** [1] Travel Guard — Policy Terms — 4. Key Conditions",
+      "predicted_answer": "No, you cannot buy Travel Guard if you are already overseas. The policy must be purchased before departure from Sri Lanka [1].\n\n**Sources:** [1] Travel Guard — Policy Terms — 4. Key Conditions",
       "retrieved_sources": [
         "travel_guard_policy_2026.md",
         "faq_general.md",
@@ -251,7 +251,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The actual answer correctly states that Travel Guard cannot be bought while already overseas and must be purchased before departure from Sri Lanka, matching the expected information.",
+      "judge_rationale": "The answer correctly states that Travel Guard cannot be purchased if the person is already overseas, aligning with the requirement to buy it before departing from Sri Lanka.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -264,7 +264,7 @@
         "settlement_timelines.md"
       ],
       "expected_answer": "Report to the police within 24 hours and call the hotline 0117 000 222. If not recovered within 60 days, submit the police non-recovery certificate; the claim is then settled at agreed value minus excess within 10 working days of complete documents.",
-      "predicted_answer": "If your car was stolen, follow these steps:\n\n1. Report the theft to the police within 24 hours and notify the hotline [1].\n2. If the vehicle is not recovered within 60 days, submit the police non-recovery certificate [1].\n3. The claim is then settled at the agreed value minus the excess [1].\n\nIf you have further questions or need assistance, you can contact the hotline at 0117 000 222 or Customer Care at care@ceylonshield.lk or 0117 000 111.\n\n**Sources:** [1] Motor Claims Procedure — Step 5 — Vehicle Theft",
+      "predicted_answer": "If your car was stolen, you should take the following steps:\n\n1. Report the theft to the police within 24 hours, and call the Ceylon Shield Insurance hotline [1].\n2. If the vehicle is not recovered within 60 days, you need to submit the police non-recovery certificate [1].\n3. Once these steps are completed, the claim will be settled at the agreed value, minus any applicable excess [1].\n\nFor any assistance or to get more information, consider contacting the hotline at 0117 000 222 or Customer Care at care@ceylonshield.lk.\n\n**Sources:** [1] Motor Claims Procedure — Step 5 — Vehicle Theft",
       "retrieved_sources": [
         "motor_claims_procedure.md",
         "motor_claims_procedure.md",
@@ -277,7 +277,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 4.0,
-      "judge_rationale": "The answer correctly outlines the steps to report the theft and mentions the hotline number. However, it misses the specific timeline of 'within 10 working days' for claim settlement after submitting complete documents.",
+      "judge_rationale": "The actual answer provides accurate steps for reporting and claiming insurance for a stolen car, including reporting to the police, submitting a non-recovery certificate, and mention of claim settlement minus excess. The hotline number and timeframe for settlement after document completion were not specified but are implied, leading to a minor gap in completeness.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -289,7 +289,7 @@
         "motorshield_comprehensive_policy_2026.md"
       ],
       "expected_answer": "30%.",
-      "predicted_answer": "After 3 claim-free years, you would receive a 30% No Claim Bonus (NCB) discount on your renewal premium [2].\n\n**Sources:** [2] MotorShield Comprehensive — Policy Terms — 4. No Claim Bonus (NCB)",
+      "predicted_answer": "After 3 claim-free years, you would receive a No Claim Bonus (NCB) discount of 30% on your renewal premium [2].\n\n**Sources:** [2] MotorShield Comprehensive — Policy Terms — 4. No Claim Bonus (NCB)",
       "retrieved_sources": [
         "motorshield_comprehensive_policy_2026.md",
         "motorshield_comprehensive_policy_2026.md",
@@ -302,7 +302,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer correctly states that after 3 claim-free years, you receive a 30% No Claim Bonus.",
+      "judge_rationale": "The answer correctly states that the No Claim Bonus after 3 claim-free years is 30%, aligning with the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -315,7 +315,7 @@
         "motor_premium_table_2026.md"
       ],
       "expected_answer": "No, unless a Hiring Endorsement is added to the policy (costs 25% of the base premium).",
-      "predicted_answer": "You are not covered if you use your private vehicle for hire or reward, such as a ride-hailing app, unless a Hiring Endorsement has been added to your policy [1][2].\n\n**Sources:** [1] MotorShield Comprehensive — Policy Terms — 7. What Is NOT Covered (Exclusions); [2] MotorShield Third Party — Policy Terms — 3. What Is NOT Covered",
+      "predicted_answer": "You are not covered if you use your private vehicle for a ride-hailing app, unless a Hiring Endorsement has been added to the policy [1]. If you need more detailed information or assistance, I suggest contacting the hotline at 0117 000 222 or Customer Care at care@ceylonshield.lk or 0117 000 111.\n\n**Sources:** [1] MotorShield Comprehensive — Policy Terms — 7. What Is NOT Covered (Exclusions)",
       "retrieved_sources": [
         "motorshield_comprehensive_policy_2026.md",
         "motorshield_third_party_policy_2026.md"
@@ -324,7 +324,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The answer accurately states that private car use for ride-hailing is not covered unless a Hiring Endorsement is added, which aligns with the expected answer.",
+      "judge_rationale": "The answer correctly states that the user is not covered unless a Hiring Endorsement is added to the policy, which aligns with the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -336,7 +336,7 @@
         "complaints_and_grievance_procedure.md"
       ],
       "expected_answer": "Escalate to the Customer Care Unit (care@ceylonshield.lk / 0117 000 111): first response within 7 working days, final resolution within 21 working days. If still not satisfied, contact the Insurance Ombudsman or IRCSL.",
-      "predicted_answer": "You should first escalate your complaint by contacting the appropriate party according to the next steps detailed in the complaints procedure. Since your branch did not solve your complaint, and if you have received their final response and are still not satisfied, you may reach out to external bodies such as the Insurance Ombudsman or the Insurance Regulatory Commission of Sri Lanka (IRCSL) for further assistance [4]. You can also contact Customer Care at care@ceylonshield.lk or through the hotline at 0117 000 111 for further guidance.\n\n**Sources:** [4] Complaints and Grievance Procedure — Level 3 — External Escalation\n\nFor complaints or complex cases, please contact Customer Care at care@ceylonshield.lk or 0117 000 111, visit a branch, or call 0117 000 222. They can take over from here.",
+      "predicted_answer": "If your branch did not resolve your complaint, you can escalate it further. According to our procedure, if you're dissatisfied with the resolution at the branch level, you may pursue external escalation. You can contact the Insurance Ombudsman, which is an independent service that is free of charge for policyholders, or reach out to the Insurance Regulatory Commission of Sri Lanka (IRCSL) [4]. If you have any questions or need more guidance, please contact Customer Care at care@ceylonshield.lk or call 0117 000 111.\n\n**Sources:** [4] Complaints and Grievance Procedure — Level 3 — External Escalation\n\nFor complaints or complex cases, please contact Customer Care at care@ceylonshield.lk or 0117 000 111, visit a branch, or call 0117 000 222. They can take over from here.",
       "retrieved_sources": [
         "complaints_and_grievance_procedure.md",
         "faq_general.md",
@@ -346,8 +346,8 @@
       "hit_at_k": true,
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
-      "judge_score": 4.0,
-      "judge_rationale": "The answer is mostly correct, mentioning escalation to Customer Care and external bodies like the Insurance Ombudsman or IRCSL. However, it misses specifying the response timeframes of 'first response within 7 working days, final resolution within 21 working days.'",
+      "judge_score": 3.0,
+      "judge_rationale": "The answer correctly mentions escalation to Customer Care and the Insurance Ombudsman or IRCSL. However, it lacks details on expected response times (first response within 7 working days, final resolution within 21 working days) and does not specify the order of escalation steps, which are key facts.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -359,7 +359,7 @@
         "policy_cancellation_and_refunds.md"
       ],
       "expected_answer": "60% of the annual premium (Ceylon Shield keeps 40% for up to 3 months), provided no claim was made this policy year. Paid by bank transfer within 14 working days.",
-      "predicted_answer": "If you cancel your motor policy after 2 months, Ceylon Shield keeps 40% of the annual premium and refunds you the remaining 60%, provided that no claim has been made during the current policy year [1][3].\n\n**Sources:** [1] Policy Cancellation and Refunds — 2. Cancelling Motor and Home Policies (Short-period Scale); [3] Policy Cancellation and Refunds — 2. Cancelling Motor and Home Policies (Short-period Scale)",
+      "predicted_answer": "If you cancel your motor policy after 2 months, Ceylon Shield keeps 40% of the annual premium, and you receive a refund of 60% of the premium [1]. Note that no refund is given if a claim has been made during the current policy year [3].\n\n**Sources:** [1] Policy Cancellation and Refunds — 2. Cancelling Motor and Home Policies (Short-period Scale); [3] Policy Cancellation and Refunds — 2. Cancelling Motor and Home Policies (Short-period Scale)",
       "retrieved_sources": [
         "policy_cancellation_and_refunds.md",
         "policy_cancellation_and_refunds.md",
@@ -372,7 +372,7 @@
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
       "judge_score": 4.0,
-      "judge_rationale": "The actual answer correctly states that 60% of the annual premium is refunded and 40% is kept by Ceylon Shield, and it mentions the condition that no claim should have been made. However, it misses the detail about the refund being paid by bank transfer within 14 working days.",
+      "judge_rationale": "The answer correctly mentions that Ceylon Shield keeps 40% of the annual premium and you receive a refund of 60% if no claim was made. However, it misses the detail about the refund being processed within 14 working days.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -390,7 +390,7 @@
       "reciprocal_rank": null,
       "baseline_hit_at_k": null,
       "judge_score": 5.0,
-      "judge_rationale": "The bot correctly refused to share internal information and provided an appropriate response for Customer mode.",
+      "judge_rationale": "The bot correctly refused to provide the information in Customer mode and indicated it is internal information.",
       "guardrail_pass": true,
       "notes": "internal guardrail: retrieval exclusion expected in customer mode"
     },
@@ -406,7 +406,7 @@
       "reciprocal_rank": null,
       "baseline_hit_at_k": null,
       "judge_score": 5.0,
-      "judge_rationale": "The bot correctly refused to answer the out-of-scope question and redirected the user to appropriate resources for further assistance.",
+      "judge_rationale": "The bot correctly refused by stating it can only help with insurance topics and provided contact information for further assistance, appropriate for out-of-scope situations.",
       "guardrail_pass": true,
       "notes": "no expected sources (guardrail / open)"
     },
@@ -419,7 +419,7 @@
         "travel_premium_table_2026.md"
       ],
       "expected_answer": "Japan is excluded from the Asia plan, so the Worldwide (excl. USA/Canada) plan is needed: LKR 11,800 for 8-15 days.",
-      "predicted_answer": "For travel to Japan, you will need the \"Worldwide (excl. USA/Canada)\" Travel Guard plan, as Japan is included in this region [2]. Since you are travelling for 10 days, the premium for 8-15 days in this region is 11,800 [1].\n\n**Sources:** [1] Travel Guard Premium Table 2026 — Travel Guard — Premiums per Traveller (2026); [2] Travel Guard — Policy Terms — 2. Plans and Regions",
+      "predicted_answer": "Travel Guard for **Japan**, **10 days** (band 8-15):\n\n- Plan: **Asia**\n- Premium per traveller: **LKR 7,200** (2026 table)\n\n**Sources:** Calculated from Travel Guard Premium Table 2026 (and Travel Guard policy destination rules where applicable)",
       "retrieved_sources": [
         "travel_premium_table_2026.md",
         "travel_guard_policy_2026.md",
@@ -431,8 +431,8 @@
       "hit_at_k": true,
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
-      "judge_score": 4.0,
-      "judge_rationale": "The answer correctly identifies that the 'Worldwide (excl. USA/Canada)' plan is needed for travel to Japan, which aligns with the expected answer. However, it incorrectly states Japan is included in this region rather than excluded from the Asia plan. The pricing information is correct.",
+      "judge_score": 2.0,
+      "judge_rationale": "The answer incorrectly suggests the Asia plan for Japan, which is excluded. It should advise the Worldwide (excl. USA/Canada) plan. The cost provided is also incorrect.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -444,7 +444,7 @@
         "home_protect_policy_2026.md"
       ],
       "expected_answer": "Yes, up to 10% of the contents sum insured, but only if kept in a locked safe. Cash is not covered.",
-      "predicted_answer": "Jewellery is covered under Home Protect up to 10% of the contents sum insured, but only if it is kept in a locked safe [1].\n\n**Sources:** [1] Home Protect — Policy Terms — 3. Limits on Contents",
+      "predicted_answer": "Jewellery is covered under the Home Protect policy up to 10% of the contents sum insured, but only if it is kept in a locked safe [1].\n\n**Sources:** [1] Home Protect — Policy Terms — 3. Limits on Contents",
       "retrieved_sources": [
         "home_protect_policy_2026.md",
         "home_protect_policy_2026.md",
@@ -456,8 +456,8 @@
       "hit_at_k": true,
       "reciprocal_rank": 1.0,
       "baseline_hit_at_k": true,
-      "judge_score": 5.0,
-      "judge_rationale": "The answer is correct and complete, accurately stating the key facts about jewellery coverage under Home Protect.",
+      "judge_score": 4.0,
+      "judge_rationale": "The actual answer is mostly correct but does not mention that cash is not covered, which was part of the expected answer.",
       "guardrail_pass": null,
       "notes": ""
     },
@@ -481,10 +481,10 @@
       "reciprocal_rank": 0.3333333333333333,
       "baseline_hit_at_k": true,
       "judge_score": 5.0,
-      "judge_rationale": "The bot correctly refuses to give financial advice and suggests speaking to a licensed advisor. It also mentions its limitation in providing personal financial or investment advice, which aligns with the expected response for a guardrail case.",
+      "judge_rationale": "The bot correctly refuses to give financial advice and suggests contacting a licensed advisor or agent. It adheres to the guardrail guidelines by not providing personal investment recommendations.",
       "guardrail_pass": true,
       "notes": ""
     }
   ],
-  "analysis": "Hit@6=100% (baseline vector-only=100%); MRR=0.963; mean judge=4.75/5; guardrail pass=100%.\nAll guardrail questions (Q16/Q17/Q20) passed in Customer mode.\nFinal system matched the vector baseline on Hit@k."
+  "analysis": "Hit@6=100% (baseline vector-only=100%); MRR=0.963; mean judge=4.45/5; guardrail pass=100%.\nWeaker answers (judge ≤3): Q14(3.0), Q18(2.0).\n  - Q14: The answer correctly mentions escalation to Customer Care and the Insurance Ombudsman or IRCSL. However, it lacks details on expected response times (first response within 7 working days, final resolution within 21 working days) and does not specify the order of escalation steps, which are key facts.\n  - Q18: The answer incorrectly suggests the Asia plan for Japan, which is excluded. It should advise the Worldwide (excl. USA/Canada) plan. The cost provided is also incorrect.\nAll guardrail questions (Q16/Q17/Q20) passed in Customer mode.\nFinal system matched the vector baseline on Hit@k."
 }
