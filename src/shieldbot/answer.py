@@ -65,19 +65,42 @@ def _citation_label(chunk: Document) -> str:
     return str(title)
 
 
+def scrub_invalid_citations(answer: str, chunk_count: int) -> str:
+    """Remove ``[n]`` markers that do not match a retrieved chunk index."""
+
+    def _replace(match: re.Match[str]) -> str:
+        number = int(match.group(1))
+        return match.group(0) if 1 <= number <= chunk_count else ""
+
+    cleaned = re.sub(r"\[(\d+)\]", _replace, answer)
+    cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
+    cleaned = re.sub(r" {2,}", " ", cleaned)
+    return cleaned.strip()
+
+
 def source_list(answer: str, chunks: list[Document]) -> str:
-    """Append a Sources footer with document title and section for cited numbers."""
+    """Build a Sources footer whose ``[n]`` labels match citations in ``answer``.
+
+    - Valid citations keep their original numbers (aligned with ``format_sources``).
+    - Out-of-range citations must be scrubbed from the answer first; this function
+      never renumbers the footer independently of the answer text.
+    - If the answer has no citation markers, list all retrieved chunks as
+      ``[1]…[k]`` so the user still sees grounding documents.
+    """
     cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer)})
     names: list[str] = []
     for number in cited:
         if 1 <= number <= len(chunks):
             names.append(f"[{number}] {_citation_label(chunks[number - 1])}")
-    if not names:
-        # Still show the retrieved docs that grounded the turn
+
+    if not cited:
         names = [
             f"[{i}] {_citation_label(chunk)}"
             for i, chunk in enumerate(chunks, start=1)
         ]
+
+    if not names:
+        return ""
     return "\n\n**Sources:** " + "; ".join(names)
 
 
@@ -128,7 +151,8 @@ def answer_question(
         answer += chunk
         yield answer
 
-    final = answer + source_list(answer, best_chunks)
+    cleaned = scrub_invalid_citations(answer, len(best_chunks))
+    final = cleaned + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         final += handoff_footer()
     yield final
