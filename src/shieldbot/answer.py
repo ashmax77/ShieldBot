@@ -151,7 +151,9 @@ def answer_question(
 
 
     # Gradio ChatInterface expects each yield to be the full reply so far
-    # (cumulative), not a single delta token.
+    # (cumulative). Never replace earlier text with a divergent final string:
+    # stream the body, optionally yield a scrubbed body, then only APPEND
+    # sources / handoff so each yield remains a complete prefix of the next.
     answer = ""
     for piece in get_chat_llm().stream(messages):
         chunk = llm_content_to_text(piece.content)
@@ -161,10 +163,15 @@ def answer_question(
         yield answer
 
     cleaned = scrub_invalid_citations(answer, len(best_chunks))
-    final = cleaned + source_list(cleaned, best_chunks)
+    if cleaned != answer:
+        answer = cleaned
+        yield answer
+
+    answer = answer + source_list(answer, best_chunks)
     if needs_human_handoff(question):
-        final += handoff_footer()
-    yield final
+        answer += handoff_footer()
+    yield answer
+
 
 
 def ask(
