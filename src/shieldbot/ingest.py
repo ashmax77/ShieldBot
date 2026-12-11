@@ -1,4 +1,8 @@
-"""Document ingestion: YAML metadata, structure-aware chunking, Chroma builds (R1–R2)."""
+"""Document ingestion: YAML metadata, structure-aware chunking, Chroma builds (R1–R2).
+
+All documents are indexed, including ``status: superseded`` and ``audience: internal``.
+Access control is enforced at retrieval time (R3–R4), not by dropping docs here.
+"""
 
 from __future__ import annotations
 
