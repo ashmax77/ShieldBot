@@ -138,8 +138,9 @@ def answer_question(
     messages = (
         [system]
         + history_to_messages(history)
-        + [HumanMessage(content=question)]
+        + [HumanMessage(content=search_question)]
     )
+
 
     # Gradio ChatInterface expects each yield to be the full reply so far
     # (cumulative), not a single delta token.
