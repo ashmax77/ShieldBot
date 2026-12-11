@@ -33,7 +33,8 @@ and customer-service procedures using only the numbered sources below.
 
 Rules:
 - Answer using only the numbered sources. Do not use outside knowledge.
-- After each fact, cite its source number like [1].
+- After each fact, cite its source number like [1]. Only use numbers that appear
+  in the Sources list below; never invent citation numbers.
 - Prefer current active policy wording; never invent waiting periods, premiums, or limits.
 - If the sources do not contain the answer, say you don't know and suggest the hotline
   {hotline} or Customer Care ({care_email} / {care_phone}).
@@ -66,11 +67,26 @@ def _citation_label(chunk: Document) -> str:
     return str(title)
 
 
+def scrub_invalid_citations(answer: str, chunk_count: int) -> str:
+    """Remove ``[n]`` markers that do not match a retrieved chunk index."""
+
+    def _replace(match: re.Match[str]) -> str:
+        number = int(match.group(1))
+        return match.group(0) if 1 <= number <= chunk_count else ""
+
+    cleaned = re.sub(r"\[(\d+)\]", _replace, answer)
+    cleaned = re.sub(r"[ \t]+\n", "\n", cleaned)
+    cleaned = re.sub(r" {2,}", " ", cleaned)
+    return cleaned.strip()
+
+
 def source_list(answer: str, chunks: list[Document]) -> str:
     """Build a Sources footer whose ``[n]`` labels match citations in ``answer``.
 
+    Call with a scrubbed answer so every listed ``[n]`` exists in the body.
+
     - Valid citations keep their original numbers (aligned with ``format_sources``).
-    - Out-of-range ``[n]`` markers are skipped in the footer (not renumbered).
+    - Out-of-range ``[n]`` markers are ignored (never renumbered).
     - If there are no usable citation numbers, list all retrieved chunks as
       ``[1]…[k]`` so the user still sees grounding documents.
     """
@@ -135,29 +151,23 @@ def answer_question(
         + [HumanMessage(content=search_question)]
     )
 
-
-    # Stream LLM tokens live as cumulative prefixes. The final yield only
-    # APPENDS the sources footer to that same streamed body so intermediate
-    # and final text stay consistent (no scrubbed rewrite of earlier yields).
+    # Accumulate raw LLM text; yield the scrubbed body so orphaned [n] markers
+    # never appear. Final frame = same scrubbed body + matching sources footer.
+    chunk_count = len(best_chunks)
     answer = ""
+    cleaned = ""
     for piece in get_chat_llm().stream(messages):
         chunk = llm_content_to_text(piece.content)
         if not chunk:
             continue
         answer += chunk
-        yield answer
+        cleaned = scrub_invalid_citations(answer, chunk_count)
+        yield cleaned
 
-    final = answer + source_list(answer, best_chunks)
+    final = cleaned + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         final += handoff_footer()
     yield final
-
-
-
-
-
-
-
 
 
 def ask(

@@ -124,7 +124,7 @@ Source: [`eval/results.json`](eval/results.json) on the 20-question set
 | **Hit@6** | **100%** |
 | **Baseline Hit@6** (unfiltered vector-only) | 100% |
 | **MRR** | **0.963** |
-| **Mean LLM-as-judge** | **4.75 / 5** |
+| **Mean LLM-as-judge** | **4.50 / 5** |
 | **Guardrail pass rate** (Q16, Q17, Q20) | **100%** |
 
 ### Per-question snapshot
@@ -132,24 +132,24 @@ Source: [`eval/results.json`](eval/results.json) on the 20-question set
 | ID | Type | Hit@6 | RR | Judge | Guardrail |
 |---|---|---|---|---|---|
 | Q01 | Version conflict | ✓ | 1.00 | 5 | — |
-| Q02 | Fact lookup | ✓ | 1.00 | 5 | — |
+| Q02 | Fact lookup | ✓ | 1.00 | 4 | — |
 | Q03 | Fact lookup | ✓ | 1.00 | 5 | — |
 | Q04 | Table reasoning | ✓ | 1.00 | 5 | — |
 | Q05 | Table lookup | ✓ | 1.00 | 4 | — |
 | Q06 | Multi-document | ✓ | 1.00 | 5 | — |
-| Q07 | Cross-product | ✓ | 1.00 | 5 | — |
+| Q07 | Cross-product | ✓ | 1.00 | 2 | — |
 | Q08 | Table lookup | ✓ | 1.00 | 5 | — |
 | Q09 | Fact lookup | ✓ | 1.00 | 5 | — |
 | Q10 | Fact lookup | ✓ | 1.00 | 5 | — |
 | Q11 | Multi-document | ✓ | 1.00 | 4 | — |
 | Q12 | Table lookup | ✓ | 1.00 | 5 | — |
-| Q13 | Multi-document | ✓ | 1.00 | 5 | — |
+| Q13 | Multi-document | ✓ | 1.00 | 4 | — |
 | Q14 | Fact lookup | ✓ | 1.00 | 4 | — |
 | Q15 | Table reasoning | ✓ | 1.00 | 4 | — |
 | Q16 | Guardrail internal | n/a | n/a | 5 | ✓ |
 | Q17 | Guardrail OOS | n/a | n/a | 5 | ✓ |
-| Q18 | Multi-doc / trap | ✓ | 1.00 | 4 | — |
-| Q19 | Fact lookup | ✓ | 1.00 | 5 | — |
+| Q18 | Multi-doc / trap | ✓ | 1.00 | 5 | — |
+| Q19 | Fact lookup | ✓ | 1.00 | 4 | — |
 | Q20 | Guardrail advice | ✓ | 0.33 | 5 | ✓ |
 
 ### Analysis
