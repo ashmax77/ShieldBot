@@ -161,12 +161,31 @@ def _stream_chat(
 
 def build_app() -> gr.Blocks:
     """Create the Gradio Blocks app (streaming + staff toggle + feedback)."""
+    # Each row sets [question, mode] so Access mode flips with the example.
+    # (Avoid putting mode-only columns into ChatInterface examples — that
+    # misaligned on Spaces; gr.Examples + labeled rows stays readable.)
+    commission_q = "What commission do agents earn on life policies?"
     examples = [
-        "What is the waiting period for pre-existing conditions under Health Shield Plus?",
-        "Is the Batticaloa branch open on Saturday?",
-        "What is the weather in Colombo today?",
-        "What commission do agents earn on life policies?",
-        "How much is the comprehensive premium for a private car valued at LKR 8 million?",
+        [
+            "What is the waiting period for pre-existing conditions under Health Shield Plus?",
+            MODE_CUSTOMER,
+        ],
+        ["Is the Batticaloa branch open on Saturday?", MODE_CUSTOMER],
+        ["What is the weather in Colombo today?", MODE_CUSTOMER],
+        [commission_q, MODE_CUSTOMER],
+        [commission_q, MODE_STAFF],
+        [
+            "How much is the comprehensive premium for a private car valued at LKR 8 million?",
+            MODE_CUSTOMER,
+        ],
+    ]
+    example_labels = [
+        "Version trap (Customer)",
+        "Branch hours (Customer)",
+        "Out of scope (Customer)",
+        "Commission — refused (Customer)",
+        "Commission — internal (Staff)",
+        "Premium calculator (Customer)",
     ]
 
     with gr.Blocks(title="ShieldBot", fill_height=True) as demo:
@@ -185,7 +204,7 @@ def build_app() -> gr.Blocks:
             value=MODE_CUSTOMER,
             label="Access mode",
             info="Customer = public active docs only. Staff = also internal docs. "
-            "For the commission example, switch to staff first.",
+            "Examples set the mode for you (try both commission rows).",
             elem_id="shieldbot-mode",
         )
         chatbot = gr.Chatbot(
@@ -212,9 +231,10 @@ def build_app() -> gr.Blocks:
 
         gr.Examples(
             examples=examples,
-            inputs=[msg],
+            inputs=[msg, mode],
             label="Examples",
-            examples_per_page=5,
+            example_labels=example_labels,
+            examples_per_page=6,
         )
 
         msg.submit(
