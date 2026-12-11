@@ -1,5 +1,99 @@
 """Query rewriting with conversation memory (R7)."""
 
+from __future__ import annotations
 
-def rewrite_question(*_args, **_kwargs):
-    raise NotImplementedError("Rewrite will be implemented in the R7 step.")
+from typing import Any
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+
+from shieldbot import config
+
+REWRITE_PROMPT = """
+Rewrite the user's last question so that it makes sense on its own, using the chat history.
+Replace vague words like "he", "she", "they", "their", "it", "that plan", "this one",
+or "what about" with the concrete product, plan, branch, or topic from the conversation.
+Keep Ceylon Shield insurance context (motor, health, life, home, travel, claims) when relevant.
+If the question already makes sense on its own, return it unchanged.
+Return only the rewritten question, nothing else.
+""".strip()
+
+_llm: ChatOpenAI | None = None
+
+
+def get_chat_llm() -> ChatOpenAI:
+    """Shared chat LLM used for rewrite (and later answer generation)."""
+    global _llm
+    if _llm is None:
+        config.require_openai_api_key()
+        _llm = ChatOpenAI(
+            model=config.CHAT_MODEL,
+            api_key=config.require_openai_api_key(),
+            timeout=30,
+            max_retries=2,
+        )
+    return _llm
+
+
+def message_text(content: Any) -> str:
+    """Extract text from a Gradio message (plain string or content blocks)."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for part in content:
+            if isinstance(part, dict) and part.get("type") == "text":
+                parts.append(str(part.get("text", "")))
+            elif isinstance(part, str):
+                parts.append(part)
+        return " ".join(parts).strip()
+    return str(content)
+
+
+def history_to_messages(
+    history: list[dict[str, Any]] | None,
+    *,
+    max_messages: int | None = None,
+) -> list[BaseMessage]:
+    """Turn Gradio-style chat history into LangChain messages."""
+    if not history:
+        return []
+
+    limit = (
+        max_messages
+        if max_messages is not None
+        else config.MAX_HISTORY_MESSAGES
+    )
+    messages: list[BaseMessage] = []
+    for message in history[-limit:]:
+        text = message_text(message.get("content", ""))
+        if not text:
+            continue
+        role = str(message.get("role", "")).lower()
+        if role in {"user", "human"}:
+            messages.append(HumanMessage(content=text))
+        elif role in {"assistant", "ai", "bot"}:
+            messages.append(AIMessage(content=text))
+    return messages
+
+
+def rewrite_question(
+    question: str,
+    history: list[dict[str, Any]] | None = None,
+) -> str:
+    """Turn a follow-up into a standalone search question using chat history."""
+    question = (question or "").strip()
+    if not question:
+        return question
+    if not history:
+        return question
+
+    messages: list[BaseMessage] = [
+        SystemMessage(content=REWRITE_PROMPT),
+        *history_to_messages(history),
+        HumanMessage(content=question),
+    ]
+    rewritten = get_chat_llm().invoke(messages).content
+    if isinstance(rewritten, list):
+        rewritten = message_text(rewritten)
+    return str(rewritten).strip() or question
