@@ -150,26 +150,24 @@ def answer_question(
     )
 
 
-    # Build the canonical reply first (scrubbed body + matching sources footer),
-    # then stream it as cumulative prefixes. That keeps body/footer citation
-    # numbers aligned and satisfies Gradio's prefix streaming contract.
+    # Stream LLM tokens live (cumulative prefixes). After generation finishes,
+    # yield one canonical frame: scrubbed body + matching sources footer so
+    # citation numbers in the text and footer stay aligned.
     answer = ""
     for piece in get_chat_llm().stream(messages):
         chunk = llm_content_to_text(piece.content)
-        if chunk:
-            answer += chunk
+        if not chunk:
+            continue
+        answer += chunk
+        yield answer
 
     cleaned = scrub_invalid_citations(answer, len(best_chunks))
     final = cleaned + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         final += handoff_footer()
+    if final:
+        yield final
 
-    if not final:
-        return
-
-    step = max(24, len(final) // 40 or 1)
-    for end in range(step, len(final) + step, step):
-        yield final[: min(end, len(final))]
 
 
 
