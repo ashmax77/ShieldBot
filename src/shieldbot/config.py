@@ -14,18 +14,31 @@ load_dotenv(PROJECT_ROOT / ".env", override=True)
 
 
 def _env(name: str, default: str | None = None) -> str:
-    value = os.getenv(name, default)
-    if value is None or value == "":
-        raise ValueError(f"Missing required environment variable: {name}")
+    """Read an env var; treat missing/blank as unset so defaults still apply.
+
+    python-dotenv loads empty ``KEY=`` entries as ``""``, which would bypass
+    ``os.getenv(name, default)``. Fall back to ``default`` in that case.
+    """
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        if default is None:
+            raise ValueError(f"Missing required environment variable: {name}")
+        return default
     return value
 
 
 def _env_int(name: str, default: int) -> int:
-    return int(os.getenv(name, str(default)))
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    return int(value)
 
 
 def _env_float(name: str, default: float) -> float:
-    return float(os.getenv(name, str(default)))
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    return float(value)
 
 
 def _resolve_path(raw: str) -> Path:
@@ -37,21 +50,21 @@ def _resolve_path(raw: str) -> Path:
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-CHAT_MODEL = _env("SHIELDBOT_CHAT_MODEL", "gpt-5.4-nano")
+CHAT_MODEL = _env("SHIELDBOT_CHAT_MODEL", "gpt-4o")
 EMBEDDING_MODEL = _env("SHIELDBOT_EMBEDDING_MODEL", "text-embedding-3-large")
 RERANKER_MODEL = _env(
     "SHIELDBOT_RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"
 )
 
 KNOWLEDGE_BASE = _resolve_path(
-    os.getenv("SHIELDBOT_KNOWLEDGE_BASE", "ceylon_shield_knowledge_base")
+    _env("SHIELDBOT_KNOWLEDGE_BASE", "ceylon_shield_knowledge_base")
 )
-INDEX_FOLDER = _resolve_path(os.getenv("SHIELDBOT_INDEX_FOLDER", "vector_db"))
+INDEX_FOLDER = _resolve_path(_env("SHIELDBOT_INDEX_FOLDER", "vector_db"))
 EVAL_CSV = _resolve_path(
-    os.getenv("SHIELDBOT_EVAL_CSV", "eval/shieldbot_evaluation_set.csv")
+    _env("SHIELDBOT_EVAL_CSV", "eval/shieldbot_evaluation_set.csv")
 )
 FEEDBACK_LOG = _resolve_path(
-    os.getenv("SHIELDBOT_FEEDBACK_LOG", "logs/feedback.jsonl")
+    _env("SHIELDBOT_FEEDBACK_LOG", "logs/feedback.jsonl")
 )
 
 CHUNK_SIZE = _env_int("SHIELDBOT_CHUNK_SIZE", 1000)
@@ -64,7 +77,7 @@ MAX_HISTORY_MESSAGES = _env_int("SHIELDBOT_MAX_HISTORY_MESSAGES", 10)
 MAX_QUESTION_LENGTH = _env_int("SHIELDBOT_MAX_QUESTION_LENGTH", 1000)
 BUILDS_TO_KEEP = _env_int("SHIELDBOT_BUILDS_TO_KEEP", 2)
 
-COLLECTION_NAME = os.getenv("SHIELDBOT_COLLECTION_NAME", "shieldbot")
+COLLECTION_NAME = _env("SHIELDBOT_COLLECTION_NAME", "shieldbot")
 INDEX_INFO_PATH = INDEX_FOLDER / "index_info.json"
 
 # Contact channels used by guardrails / handoff copy

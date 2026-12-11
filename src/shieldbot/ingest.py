@@ -260,14 +260,6 @@ def build_chunks(folder: Path | None = None) -> tuple[list[Document], list[Docum
     return documents, chunks, skipped
 
 
-def _prune_old_builds(index_folder: Path, keep: int) -> int:
-    builds = sorted(index_folder.glob("build_*"))
-    old = builds[:-keep] if keep > 0 else builds
-    for path in old:
-        shutil.rmtree(path, ignore_errors=True)
-    return len(old)
-
-
 def run_ingestion(folder: Path | None = None) -> dict[str, Any]:
     """Embed chunks into a new Chroma build and atomically switch ``index_info.json``."""
     config.require_openai_api_key()
@@ -303,6 +295,10 @@ def run_ingestion(folder: Path | None = None) -> dict[str, Any]:
             "Keeping the previous index."
         )
 
+    builds = sorted(index_folder.glob("build_*"))
+    to_remove = (
+        builds[: -config.BUILDS_TO_KEEP] if config.BUILDS_TO_KEEP > 0 else builds
+    )
     index_info = {
         "index_path": str(build_folder),
         "embedding_model": config.EMBEDDING_MODEL,
@@ -311,6 +307,7 @@ def run_ingestion(folder: Path | None = None) -> dict[str, Any]:
         "document_count": len(documents),
         "skipped": skipped,
         "built_at": datetime.now().isoformat(timespec="seconds"),
+        "builds_removed": len(to_remove),
     }
 
     info_path = config.INDEX_INFO_PATH
@@ -318,6 +315,7 @@ def run_ingestion(folder: Path | None = None) -> dict[str, Any]:
     temporary.write_text(json.dumps(index_info, indent=2), encoding="utf-8")
     temporary.replace(info_path)
 
-    removed = _prune_old_builds(index_folder, config.BUILDS_TO_KEEP)
-    index_info["builds_removed"] = removed
+    for path in to_remove:
+        shutil.rmtree(path, ignore_errors=True)
+
     return index_info
