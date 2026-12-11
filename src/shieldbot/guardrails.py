@@ -13,6 +13,8 @@ TOO_LONG = (
     f"{config.MAX_QUESTION_LENGTH} characters."
 )
 
+EMPTY_QUESTION = "Please enter a question about Ceylon Shield Insurance so I can help."
+
 OUT_OF_SCOPE = (
     "I can only help with Ceylon Shield Insurance topics — policies, premiums, "
     "claims, branches, and related customer service. "
@@ -102,7 +104,7 @@ def check_guardrails(
         return GuardrailResult(True, TOO_LONG, "too_long")
 
     if not text:
-        return GuardrailResult(True, OUT_OF_SCOPE, "empty")
+        return GuardrailResult(True, EMPTY_QUESTION, "empty")
 
     if _OUT_OF_SCOPE_RE.search(text):
         return GuardrailResult(True, OUT_OF_SCOPE, "out_of_scope")
