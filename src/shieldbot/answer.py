@@ -164,13 +164,13 @@ def answer_question(
 
     cleaned = scrub_invalid_citations(answer, len(best_chunks))
     if cleaned != answer:
-        answer = cleaned
-        yield answer
-
-    answer = answer + source_list(answer, best_chunks)
+        yield cleaned
+    # Always continue from the scrubbed body (no-op when already clean).
+    answer = cleaned + source_list(cleaned, best_chunks)
     if needs_human_handoff(question):
         answer += handoff_footer()
     yield answer
+
 
 
 
