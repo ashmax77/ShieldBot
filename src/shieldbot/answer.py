@@ -18,7 +18,12 @@ from shieldbot.guardrails import (
     needs_human_handoff,
 )
 from shieldbot.retrieve import MODE_CUSTOMER, Mode, find_best_chunks, load_index
-from shieldbot.rewrite import get_chat_llm, history_to_messages, rewrite_question
+from shieldbot.rewrite import (
+    get_chat_llm,
+    history_to_messages,
+    llm_content_to_text,
+    rewrite_question,
+)
 
 SYSTEM_PROMPT = """
 You are ShieldBot, a careful assistant for Ceylon Shield Insurance PLC.
@@ -113,15 +118,14 @@ def answer_question(
         + [HumanMessage(content=question)]
     )
 
+    # Gradio ChatInterface expects each yield to be the full reply so far
+    # (cumulative), not a single delta token.
     answer = ""
     for piece in get_chat_llm().stream(messages):
-        content = piece.content
-        if isinstance(content, list):
-            content = "".join(
-                str(block.get("text", "")) if isinstance(block, dict) else str(block)
-                for block in content
-            )
-        answer += str(content)
+        chunk = llm_content_to_text(piece.content)
+        if not chunk:
+            continue
+        answer += chunk
         yield answer
 
     final = answer + source_list(answer, best_chunks)

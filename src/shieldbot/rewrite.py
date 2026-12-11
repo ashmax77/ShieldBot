@@ -37,16 +37,33 @@ def get_chat_llm() -> ChatOpenAI:
 
 def message_text(content: Any) -> str:
     """Extract text from a Gradio message (plain string or content blocks)."""
+    if content is None:
+        return ""
     if isinstance(content, str):
         return content
     if isinstance(content, list):
         parts: list[str] = []
         for part in content:
+            if part is None:
+                continue
             if isinstance(part, dict) and part.get("type") == "text":
-                parts.append(str(part.get("text", "")))
+                text = part.get("text")
+                if text is not None:
+                    parts.append(str(text))
             elif isinstance(part, str):
                 parts.append(part)
         return " ".join(parts).strip()
+    return str(content)
+
+
+def llm_content_to_text(content: Any) -> str:
+    """Normalize LLM message content; never turn ``None`` into the string ``\"None\"``."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return message_text(content)
     return str(content)
 
 
@@ -93,7 +110,5 @@ def rewrite_question(
         *history_to_messages(history),
         HumanMessage(content=question),
     ]
-    rewritten = get_chat_llm().invoke(messages).content
-    if isinstance(rewritten, list):
-        rewritten = message_text(rewritten)
-    return str(rewritten).strip() or question
+    rewritten = llm_content_to_text(get_chat_llm().invoke(messages).content)
+    return rewritten.strip() or question
