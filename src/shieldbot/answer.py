@@ -17,6 +17,7 @@ from shieldbot.guardrails import (
     handoff_footer,
     needs_human_handoff,
 )
+from shieldbot.premium import try_premium_answer
 from shieldbot.retrieve import MODE_CUSTOMER, Mode, find_best_chunks, load_index
 from shieldbot.rewrite import (
     get_chat_llm,
@@ -121,6 +122,13 @@ def answer_question(
 
     load_index()
     search_question = rewrite_question(question, history)
+
+    # B4 — exact premium maths before free-form RAG
+    calculated = try_premium_answer(search_question)
+    if calculated:
+        yield calculated
+        return
+
     best_chunks = find_best_chunks(search_question, mode=mode)
 
     if not best_chunks:
